@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI のはじめかた — やさしいガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #FFF8F0;
+  --warm-white: #FFFDF9;
+  --sage: #7A9E7E;
+  --sage-light: #B8D4BA;
+  --sage-pale: #E8F0E8;
+  --coral: #E8907A;
+  --coral-light: #F5C4B8;
+  --coral-pale: #FFF0EB;
+  --terracotta: #C67B5C;
+  --sand: #E8D5C4;
+  --sand-light: #F2E8DC;
+  --charcoal: #3A3A3A;
+  --text: #4A4A4A;
+  --text-light: #7A7A7A;
+  --lavender: #B8A9D4;
+  --lavender-pale: #F0EBF5;
+  --sky: #89B8D4;
+  --sky-pale: #E8F2F8;
+  --butter: #E8D87A;
+  --butter-pale: #FFF8E0;
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--cream);
+  line-height: 1.9;
+  font-size: 16px;
+  overflow-x: hidden;
+}
+
+.display-font {
+  font-family: 'Zen Maru Gothic', 'Noto Sans JP', sans-serif;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(255, 248, 240, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(122, 158, 126, 0.12);
+  transition: transform 0.4s ease;
+}
+
+nav.hidden { transform: translateY(-100%); }
+
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav-logo {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--sage);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 100px;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background: var(--sage-pale);
+  color: var(--sage);
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--sage-light) 0%, transparent 70%);
+  opacity: 0.3;
+  border-radius: 50%;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -10%;
+  left: -5%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, var(--coral-light) 0%, transparent 70%);
+  opacity: 0.25;
+  border-radius: 50%;
+}
+
+.hero-content {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: var(--sage-pale);
+  color: var(--sage);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 20px;
+  border-radius: 100px;
+  margin-bottom: 32px;
+  letter-spacing: 0.05em;
+}
+
+.hero h1 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: clamp(36px, 7vw, 64px);
+  font-weight: 700;
+  color: var(--charcoal);
+  line-height: 1.3;
+  margin-bottom: 24px;
+}
+
+.hero h1 .accent { color: var(--sage); }
+
+.hero p {
+  font-size: 18px;
+  color: var(--text-light);
+  line-height: 1.8;
+  margin-bottom: 40px;
+}
+
+.hero-illustration {
+  margin: 0 auto 40px;
+  width: 280px;
+  height: 220px;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sage);
+  color: white;
+  text-decoration: none;
+  padding: 16px 36px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(122, 158, 126, 0.3);
+}
+
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(122, 158, 126, 0.4);
+}
+
+/* ===== SECTIONS ===== */
+.section {
+  padding: 100px 24px;
+  position: relative;
+}
+
+.section:nth-child(odd) { background: var(--warm-white); }
+.section:nth-child(even) { background: var(--cream); }
+
+.section-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.section-number {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coral);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.section h2 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 700;
+  color: var(--charcoal);
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+.section-lead {
+  font-size: 17px;
+  color: var(--text-light);
+  margin-bottom: 48px;
+  max-width: 640px;
+}
+
+/* ===== CARDS ===== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin: 32px 0;
+}
+
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+.card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 28px;
+}
+
+.card-icon.sage { background: var(--sage-pale); }
+.card-icon.coral { background: var(--coral-pale); }
+.card-icon.lavender { background: var(--lavender-pale); }
+.card-icon.sky { background: var(--sky-pale); }
+.card-icon.butter { background: var(--butter-pale); }
+.card-icon.sand { background: var(--sand-light); }
+
+.card h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--charcoal);
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.8;
+}
+
+/* ===== COMPARISON TABLE ===== */
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 32px 0;
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+}
+
+.compare-table th {
+  background: var(--sage);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 16px 20px;
+  text-align: left;
+}
+
+.compare-table td {
+  padding: 16px 20px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  vertical-align: top;
+}
+
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: var(--sage-pale); transition: background 0.2s; }
+
+.compare-table .highlight-cell {
+  background: var(--sage-pale);
+  font-weight: 600;
+  color: var(--sage);
+}
+
+/* ===== DIAGRAM BOXES ===== */
+.diagram-box {
+  background: white;
+  border-radius: var(--radius);
+  padding: 40px;
+  margin: 40px 0;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.diagram-box h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--charcoal);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+/* ===== METAPHOR ILLUSTRATION ===== */
+.metaphor {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin: 48px 0;
+  padding: 40px;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+}
+
+.metaphor-visual {
+  flex-shrink: 0;
+  width: 200px;
+  height: 200px;
+}
+
+.metaphor-text h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--charcoal);
+  margin-bottom: 12px;
+}
+
+.metaphor-text p {
+  color: var(--text-light);
+  line-height: 1.9;
+}
+
+/* ===== FLOW / STEPS ===== */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 40px 0;
+  position: relative;
+}
+
+.step {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.step:last-child { padding-bottom: 0; }
+
+.step-marker {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 48px;
+  bottom: 0;
+  width: 2px;
+  background: var(--sage-light);
+}
+
+.step:last-child::before { display: none; }
+
+.step-content {
+  flex: 1;
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.step-content h4 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--charcoal);
+  margin-bottom: 8px;
+}
+
+.step-content p {
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+/* ===== RALLY DIAGRAM ===== */
+.rally {
+  margin: 40px 0;
+}
+
+.rally-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+
+.rally-row.ai { flex-direction: row-reverse; }
+
+.rally-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.rally-row:not(.ai) .rally-avatar { background: var(--coral-pale); }
+.rally-row.ai .rally-avatar { background: var(--sage-pale); }
+
+.rally-bubble {
+  max-width: 70%;
+  padding: 16px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rally-row:not(.ai) .rally-bubble {
+  background: var(--coral-pale);
+  border-bottom-left-radius: 6px;
+  color: var(--charcoal);
+}
+
+.rally-row.ai .rally-bubble {
+  background: var(--sage-pale);
+  border-bottom-right-radius: 6px;
+  color: var(--charcoal);
+}
+
+.rally-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+/* ===== PROMPT COMPARE ===== */
+.prompt-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 32px 0;
+}
+
+.prompt-box {
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.prompt-box.bad {
+  background: #FFF0F0;
+  border: 2px solid #F5C4C4;
+}
+
+.prompt-box.good {
+  background: #F0FFF2;
+  border: 2px solid var(--sage-light);
+}
+
+.prompt-label {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt-box.bad .prompt-label { color: #C45050; }
+.prompt-box.good .prompt-label { color: var(--sage); }
+
+.prompt-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  background: rgba(255,255,255,0.6);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+}
+
+/* ===== CALLOUT ===== */
+.callout {
+  background: var(--sage-pale);
+  border-left: 4px solid var(--sage);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 24px 28px;
+  margin: 32px 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.callout.coral {
+  background: var(--coral-pale);
+  border-left-color: var(--coral);
+}
+
+.callout.sky {
+  background: var(--sky-pale);
+  border-left-color: var(--sky);
+}
+
+.callout strong { color: var(--charcoal); }
+
+/* ===== WEAKNESS CARDS ===== */
+.weakness-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 36px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.weakness-icon {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.weakness-content h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--charcoal);
+  margin-bottom: 10px;
+}
+
+.weakness-content p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.9;
+  margin-bottom: 12px;
+}
+
+.weakness-examples {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.weakness-examples li {
+  font-size: 14px;
+  color: var(--text);
+  padding: 6px 0 6px 24px;
+  position: relative;
+}
+
+.weakness-examples li::before {
+  content: '•';
+  position: absolute;
+  left: 8px;
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.fix-box {
+  background: var(--sage-pale);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.fix-box strong {
+  color: var(--sage);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+/* ===== USE CASE ===== */
+.usecase-category {
+  margin-bottom: 48px;
+}
+
+.usecase-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.usecase-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.usecase-header h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--charcoal);
+}
+
+.usecase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.usecase-item {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.03);
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 16px;
+  align-items: center;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.usecase-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.usecase-want {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--charcoal);
+}
+
+.usecase-prompt {
+  font-size: 13px;
+  color: var(--text-light);
+  background: var(--cream);
+  padding: 12px 16px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+
+/* ===== SUMMARY ===== */
+.summary-section {
+  background: linear-gradient(135deg, var(--sage) 0%, #5C8A60 100%);
+  padding: 100px 24px;
+  color: white;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 48px 0;
+}
+
+.summary-card {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.summary-card-number {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  opacity: 0.4;
+  margin-bottom: 8px;
+}
+
+.summary-card h3 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.summary-card p {
+  font-size: 14px;
+  opacity: 0.85;
+  line-height: 1.8;
+}
+
+.summary-section .section-number { color: rgba(255,255,255,0.6); }
+.summary-section h2 { color: white; }
+.summary-section .section-lead { color: rgba(255,255,255,0.8); }
+
+.summary-quote {
+  text-align: center;
+  margin-top: 48px;
+  font-size: 20px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 500;
+  opacity: 0.9;
+  line-height: 1.8;
+}
+
+/* ===== SVG ILLUSTRATIONS ===== */
+.illust-container {
+  display: flex;
+  justify-content: center;
+  margin: 32px 0;
+}
+
+.illust-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== CONTEXT WINDOW DIAGRAM ===== */
+.context-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0;
+}
+
+.whiteboard {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  border: 3px solid var(--sand);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  min-height: 200px;
+}
+
+.whiteboard-title {
+  text-align: center;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+
+.wb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  transition: opacity 0.3s;
+}
+
+.wb-row.faded { opacity: 0.2; text-decoration: line-through; color: var(--text-light); }
+.wb-row.medium { opacity: 0.5; }
+.wb-row.clear { opacity: 1; }
+
+.wb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ===== MODEL TABLE ===== */
+.model-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 32px 0;
+}
+
+.model-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.model-card.recommended {
+  border-color: var(--sage);
+  background: var(--sage-pale);
+}
+
+.model-card-logo {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.model-card h4 {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--charcoal);
+  margin-bottom: 4px;
+}
+
+.model-card .company {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+
+.model-card .desc {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.model-card .badge {
+  display: inline-block;
+  background: var(--sage);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-top: 12px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--charcoal);
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+  padding: 48px 24px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+footer a { color: var(--sage-light); text-decoration: none; }
+footer a:hover { color: white; }
+
+/* ===== ANIMATION ===== */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+
+  .metaphor {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .metaphor-visual { width: 160px; height: 160px; }
+
+  .prompt-compare {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .weakness-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .rally-bubble { max-width: 85%; }
+
+  .usecase-item {
+    grid-template-columns: 1fr;
+  }
+
+  .section { padding: 64px 20px; }
+
+  .diagram-box { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">AI のはじめかた</div>
+    <div class="nav-links">
+      <a href="#what">AI って何？</a>
+      <a href="#identity">AI の正体</a>
+      <a href="#start">始め方</a>
+      <a href="#prompts">伝え方のコツ</a>
+      <a href="#rally">深掘りのコツ</a>
+      <a href="#weakness">苦手なこと</a>
+      <a href="#usecases">活用例</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content fade-up">
+    <div class="hero-badge">はじめての AI ガイド</div>
+
+    <div class="hero-illustration">
+      <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- person -->
+        <circle cx="100" cy="80" r="28" fill="#F5C4B8"/>
+        <path d="M100 52c-15 0-28 8-28 28 0 0 5-20 28-20s28 20 28 20c0-20-13-28-28-28z" fill="#6B4C3B"/>
+        <ellipse cx="92" cy="78" rx="3" ry="3.5" fill="#3A3A3A"/>
+        <ellipse cx="108" cy="78" rx="3" ry="3.5" fill="#3A3A3A"/>
+        <path d="M95 88c2 3 8 3 10 0" stroke="#E8907A" stroke-width="2" stroke-linecap="round"/>
+        <path d="M72 112c0 0 8-8 28-8s28 8 28 8v40c0 8-6 14-14 14H86c-8 0-14-6-14-14v-40z" fill="#E8907A"/>
+        <!-- chat bubbles -->
+        <rect x="148" y="48" rx="16" ry="16" width="110" height="40" fill="#B8D4BA"/>
+        <circle cx="158" cy="68" r="5" fill="#7A9E7E" opacity="0.5"/>
+        <rect x="172" y="62" width="40" height="5" rx="2.5" fill="#7A9E7E" opacity="0.4"/>
+        <rect x="172" y="71" width="28" height="5" rx="2.5" fill="#7A9E7E" opacity="0.3"/>
+
+        <rect x="158" y="100" rx="16" ry="16" width="100" height="36" fill="#E8F0E8"/>
+        <rect x="172" y="112" width="50" height="5" rx="2.5" fill="#7A9E7E" opacity="0.3"/>
+        <rect x="172" y="121" width="36" height="5" rx="2.5" fill="#7A9E7E" opacity="0.2"/>
+
+        <rect x="148" y="148" rx="16" ry="16" width="115" height="40" fill="#B8D4BA"/>
+        <circle cx="158" cy="168" r="5" fill="#7A9E7E" opacity="0.5"/>
+        <rect x="172" y="162" width="55" height="5" rx="2.5" fill="#7A9E7E" opacity="0.4"/>
+        <rect x="172" y="171" width="38" height="5" rx="2.5" fill="#7A9E7E" opacity="0.3"/>
+        <!-- sparkles -->
+        <path d="M40 40l4-12 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#E8D87A" opacity="0.6"/>
+        <path d="M240 30l3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#B8A9D4" opacity="0.5"/>
+        <path d="M50 180l3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#89B8D4" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <h1>AI と<span class="accent">おしゃべり</span>しよう</h1>
+    <p>パソコンが苦手でも大丈夫。<br>声で話しかけるだけで、毎日がちょっと楽になる。</p>
+    <a href="#what" class="hero-cta">さっそく読んでみる ↓</a>
+  </div>
+</section>
+
+<!-- SECTION 1: AI って何？ -->
+<section class="section" id="what">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 01</div>
+      <h2>AI って何？ — 私の毎日がどう変わるの？</h2>
+      <p class="section-lead">AI は「何でも相談できる、ものすごく優秀なアシスタント」。<br>24時間、嫌な顔ひとつせず、どんな質問にも付き合ってくれます。</p>
+    </div>
+
+    <div class="card-grid fade-up">
+      <div class="card">
+        <div class="card-icon coral">🍳</div>
+        <h3>冷蔵庫の中身で献立</h3>
+        <p>「鶏もも肉と玉ねぎとじゃがいもで何作れる？」→ レシピ・買い足しリストまで出してくれる</p>
+      </div>
+      <div class="card">
+        <div class="card-icon sage">📄</div>
+        <h3>役所の書類</h3>
+        <p>書類名を伝えるだけで、記入例付きで書き方を教えてくれる</p>
+      </div>
+      <div class="card">
+        <div class="card-icon lavender">📚</div>
+        <h3>子どもの宿題</h3>
+        <p>問題の写真を見せれば、解き方を段階的に説明してくれる</p>
+      </div>
+      <div class="card">
+        <div class="card-icon sky">🛡️</div>
+        <h3>保険の見直し</h3>
+        <p>家族構成を伝えれば、チェックポイントを整理してくれる</p>
+      </div>
+      <div class="card">
+        <div class="card-icon butter">✉️</div>
+        <h3>PTA の挨拶文</h3>
+        <p>状況を伝えれば、下書きを何パターンも作ってくれる</p>
+      </div>
+      <div class="card">
+        <div class="card-icon sand">🌐</div>
+        <h3>英語の翻訳</h3>
+        <p>説明書の写真を見せるだけで、日本語に翻訳してくれる</p>
+      </div>
+    </div>
+
+    <!-- 検索との違い図解 -->
+    <div class="diagram-box fade-up">
+      <h3>ネット検索と AI、何が違うの？</h3>
+      <div class="illust-container">
+        <svg viewBox="0 0 600 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:560px">
+          <!-- 検索側 -->
+          <rect x="10" y="20" width="250" height="160" rx="20" fill="#FFF0EB" stroke="#E8907A" stroke-width="2"/>
+          <text x="135" y="52" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="15" fill="#C67B5C">ネット検索</text>
+          <!-- 本棚アイコン -->
+          <rect x="55" y="68" width="70" height="50" rx="6" fill="#F5C4B8"/>
+          <rect x="62" y="74" width="12" height="38" rx="2" fill="#E8907A"/>
+          <rect x="78" y="74" width="12" height="38" rx="2" fill="#C67B5C"/>
+          <rect x="94" y="74" width="12" height="38" rx="2" fill="#E8907A" opacity="0.7"/>
+          <text x="145" y="85" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#7A7A7A">図書館で本を探す</text>
+          <text x="145" y="102" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#7A7A7A">自分で記事を選んで読む</text>
+          <text x="55" y="148" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#C67B5C" font-weight="600">→ 探すのは自分</text>
+
+          <!-- 矢印 -->
+          <text x="300" y="110" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-size="28" fill="#B8D4BA">→</text>
+
+          <!-- AI側 -->
+          <rect x="340" y="20" width="250" height="160" rx="20" fill="#E8F0E8" stroke="#7A9E7E" stroke-width="2"/>
+          <text x="465" y="52" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="15" fill="#5C8A60">AI</text>
+          <!-- 人アイコン -->
+          <circle cx="395" cy="88" r="16" fill="#B8D4BA"/>
+          <path d="M395 78c-4 0-8 3-8 8 0 0 2-5 8-5s8 5 8 5c0-5-4-8-8-8z" fill="#7A9E7E"/>
+          <ellipse cx="392" cy="87" rx="2" ry="2" fill="#3A3A3A"/>
+          <ellipse cx="398" cy="87" rx="2" ry="2" fill="#3A3A3A"/>
+          <path d="M392 93c1 1.5 4 1.5 6 0" stroke="#5C8A60" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- 吹き出し -->
+          <rect x="420" y="74" rx="10" ry="10" width="130" height="36" fill="#B8D4BA"/>
+          <text x="434" y="90" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#3A3A3A">まとめた答えが</text>
+          <text x="434" y="103" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#3A3A3A">すぐ返ってくる</text>
+          <text x="385" y="148" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#5C8A60" font-weight="600">→ 詳しい人に直接聞く</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- モデル紹介 -->
+    <h3 style="font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:20px;color:var(--charcoal);margin-bottom:8px;margin-top:48px;" class="fade-up">今の AI は「4大モデル」が代表的</h3>
+    <p style="font-size:14px;color:var(--text-light);margin-bottom:24px;" class="fade-up">いろいろありますが、まず Claude を使って学んでいきます。</p>
+
+    <div class="model-cards fade-up">
+      <div class="model-card recommended">
+        <div class="model-card-logo">🟢</div>
+        <h4>Claude</h4>
+        <div class="company">Anthropic</div>
+        <div class="desc">丁寧で正確。<br>今回はこれを使います</div>
+        <div class="badge">今回はコレ！</div>
+      </div>
+      <div class="model-card">
+        <div class="model-card-logo">⚪</div>
+        <h4>ChatGPT</h4>
+        <div class="company">OpenAI</div>
+        <div class="desc">一番有名。<br>利用者が多い</div>
+      </div>
+      <div class="model-card">
+        <div class="model-card-logo">🔵</div>
+        <h4>Gemini</h4>
+        <div class="company">Google</div>
+        <div class="desc">Google 検索と<br>連携が強い</div>
+      </div>
+      <div class="model-card">
+        <div class="model-card-logo">⚫</div>
+        <h4>Grok</h4>
+        <div class="company">xAI</div>
+        <div class="desc">X（旧Twitter）と<br>連携</div>
+      </div>
+    </div>
+
+    <div class="callout fade-up">
+      <strong>まずは 1 つを使いこなそう。</strong><br>
+      1つのモデルで身につけたスキルは、他のモデルでもそのまま使えます。慣れてきたら、他のモデルも無料の範囲で試してみましょう。
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: AI の正体 -->
+<section class="section" id="identity">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 02</div>
+      <h2>AI の正体を知ろう — 「天才だけど新入社員」</h2>
+      <p class="section-lead">AI はどんな存在なのか。正体を知ると、使い方がグッと上手になります。</p>
+    </div>
+
+    <!-- メタファー図解 -->
+    <div class="metaphor fade-up">
+      <div class="metaphor-visual">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 人物（新入社員） -->
+          <circle cx="100" cy="60" r="32" fill="#B8D4BA"/>
+          <path d="M100 28c-18 0-32 10-32 32 0 0 6-22 32-22s32 22 32 22c0-22-14-32-32-32z" fill="#7A9E7E"/>
+          <ellipse cx="90" cy="58" rx="3.5" ry="4" fill="#3A3A3A"/>
+          <ellipse cx="110" cy="58" rx="3.5" ry="4" fill="#3A3A3A"/>
+          <path d="M93 70c3 4 10 4 14 0" stroke="#5C8A60" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- スーツ -->
+          <path d="M60 105c0 0 10-10 40-10s40 10 40 10v55c0 10-8 18-18 18H78c-10 0-18-8-18-18v-55z" fill="#7A9E7E"/>
+          <path d="M100 95l-8 25h16l-8-25z" fill="#5C8A60"/>
+          <!-- 博士帽 -->
+          <path d="M65 38l35-18 35 18-35 12-35-12z" fill="#E8D87A"/>
+          <rect x="97" y="20" width="6" height="18" fill="#C6B55C"/>
+          <!-- ? マーク -->
+          <circle cx="160" cy="80" r="20" fill="#FFF0EB" stroke="#E8907A" stroke-width="2"/>
+          <text x="160" y="87" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="22" fill="#E8907A">?</text>
+          <!-- 星 (知識) -->
+          <path d="M35 100l3-8 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#E8D87A" opacity="0.7"/>
+          <path d="M50 140l2-6 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#B8A9D4" opacity="0.6"/>
+          <path d="M155 140l2-6 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#89B8D4" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="metaphor-text">
+        <h3>天才なのに、あなたのことを何も知らない</h3>
+        <p>
+          AI は、お医者さん・弁護士・料理研究家・翻訳家…<br>
+          <strong>全部合わせたレベルの知識</strong>を持っています。<br><br>
+          でも入社初日の新入社員と同じで、<br>
+          あなたの家族構成も、好みも、事情も<strong>何も知りません</strong>。<br><br>
+          だから「伝え方」がすべて。<br>
+          <strong>伝え方次第で、20点の答えにも 95点の答えにもなります。</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- 指示の出し方比較 -->
+    <div class="diagram-box fade-up">
+      <h3>指示の出し方で結果がこんなに変わる</h3>
+      <div class="illust-container">
+        <svg viewBox="0 0 560 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:540px">
+          <!-- Bad -->
+          <rect x="10" y="10" width="240" height="160" rx="16" fill="#FFF0F0" stroke="#F5C4C4" stroke-width="2"/>
+          <text x="130" y="40" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="14" fill="#C45050">❌ ざっくり</text>
+          <rect x="30" y="55" width="200" height="36" rx="10" fill="white"/>
+          <text x="130" y="77" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="12" fill="#7A7A7A">「適当にやっといて」</text>
+          <text x="130" y="115" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#C45050">↓</text>
+          <text x="130" y="138" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="12" fill="#C45050">見当違いの結果…</text>
+          <text x="130" y="158" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="24">😰</text>
+
+          <!-- Arrow -->
+          <text x="280" y="100" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-size="28" fill="#B8D4BA">→</text>
+
+          <!-- Good -->
+          <rect x="310" y="10" width="240" height="160" rx="16" fill="#F0FFF2" stroke="#B8D4BA" stroke-width="2"/>
+          <text x="430" y="40" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="14" fill="#5C8A60">⭕ 具体的</text>
+          <rect x="326" y="55" width="210" height="36" rx="10" fill="white"/>
+          <text x="430" y="72" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">「○○を、△△の目的で、</text>
+          <text x="430" y="86" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">□□な形でお願い」</text>
+          <text x="430" y="115" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#5C8A60">↓</text>
+          <text x="430" y="138" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="12" fill="#5C8A60">的確な回答！</text>
+          <text x="430" y="158" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="24">😊</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Mollick 4ルール -->
+    <div class="fade-up" style="margin-top:48px;">
+      <h3 style="font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:20px;color:var(--charcoal);margin-bottom:24px;">覚えておきたい 4 つのルール</h3>
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:24px;">Wharton 大学の Ethan Mollick 教授がまとめた、AI との付き合い方です。</p>
+    </div>
+
+    <div class="card-grid fade-up">
+      <div class="card">
+        <div class="card-icon sage">🙋</div>
+        <h3>まず使ってみる</h3>
+        <p>難しく考えず、とりあえず話しかけてみる。何ができるか試さないと分からない。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon coral">🧑‍⚖️</div>
+        <h3>最終判断は自分で</h3>
+        <p>AI の答えを鵜呑みにしない。「なるほど、でも本当？」と確認する習慣をつけよう。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon lavender">🎭</div>
+        <h3>役割を与えて話す</h3>
+        <p>「料理の先生として教えて」のように、立場を指定してあげると答えの質がグッと上がる。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon sky">🚀</div>
+        <h3>今が一番性能が低い</h3>
+        <p>技術は急速に進化中。今のうちに慣れておけば、どんどん便利になっていく。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: まず使ってみよう -->
+<section class="section" id="start">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 03</div>
+      <h2>まず使ってみよう — Claude の始め方</h2>
+      <p class="section-lead">3 つのステップで、今日から使い始められます。</p>
+    </div>
+
+    <div class="steps fade-up">
+      <div class="step">
+        <div class="step-marker">1</div>
+        <div class="step-content">
+          <h4>Claude にアクセスする</h4>
+          <p>スマホやパソコンのブラウザで <strong>claude.ai</strong> を開いて、メールアドレスでアカウントを作る（Google アカウントでも OK）。ログインしたら、画面下の入力欄に文字を打ち込むだけ。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-marker">2</div>
+        <div class="step-content">
+          <h4>音声入力で楽をする</h4>
+          <p>タイピングが苦手でも大丈夫。<strong>声で入力</strong>するのがおすすめ。<br>
+          <strong>Typeless</strong>（有料・高精度）か <strong>AmiVoice</strong>（無料）を使えば、話しかけるだけで文字になる。<br>
+          多少の変換ミスは手で直せば OK。AI は少しの誤字でも意図を汲み取ってくれる。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-marker">3</div>
+        <div class="step-content">
+          <h4>まず話しかけてみよう</h4>
+          <p>最初の一言は何でもいい。たとえば…</p>
+          <div style="background:var(--sage-pale);border-radius:12px;padding:16px 20px;margin-top:12px;font-size:14px;line-height:2;">
+            🍳「今日の夕飯、鶏もも肉と玉ねぎとじゃがいもで何か作りたいんだけど、簡単なレシピを3つ教えて」<br>
+            📐「小学3年生の子どもに分数を教えたいんだけど、分かりやすい説明の仕方を教えて」<br>
+            🎤「来週の保護者会で一言挨拶しないといけないんだけど、30秒くらいの挨拶文を考えて」
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="illust-container fade-up" style="margin-top:40px;">
+      <svg viewBox="0 0 480 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:460px">
+        <!-- スマホ -->
+        <rect x="170" y="10" width="140" height="120" rx="16" fill="white" stroke="#E8D5C4" stroke-width="2"/>
+        <rect x="182" y="28" width="116" height="80" rx="8" fill="#F2E8DC"/>
+        <!-- 入力欄 -->
+        <rect x="190" y="88" width="100" height="16" rx="8" fill="white" stroke="#B8D4BA" stroke-width="1.5"/>
+        <text x="210" y="100" font-family="Noto Sans JP, sans-serif" font-size="7" fill="#B8D4BA">今日の夕飯…</text>
+        <!-- 吹き出し -->
+        <rect x="190" y="34" width="98" height="20" rx="6" fill="#B8D4BA"/>
+        <text x="206" y="48" font-family="Noto Sans JP, sans-serif" font-size="7" fill="white">こんにちは！何でも</text>
+        <rect x="190" y="58" width="80" height="20" rx="6" fill="#E8F0E8"/>
+        <text x="198" y="72" font-family="Noto Sans JP, sans-serif" font-size="7" fill="#5C8A60">聞いてくださいね</text>
+        <!-- 音声の波 -->
+        <g transform="translate(90, 50)">
+          <rect x="0" y="15" width="4" height="10" rx="2" fill="#E8907A" opacity="0.4"/>
+          <rect x="8" y="10" width="4" height="20" rx="2" fill="#E8907A" opacity="0.6"/>
+          <rect x="16" y="5" width="4" height="30" rx="2" fill="#E8907A" opacity="0.8"/>
+          <rect x="24" y="8" width="4" height="24" rx="2" fill="#E8907A" opacity="0.7"/>
+          <rect x="32" y="12" width="4" height="16" rx="2" fill="#E8907A" opacity="0.5"/>
+        </g>
+        <text x="104" y="100" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#E8907A" font-weight="600">音声入力</text>
+        <!-- 矢印 -->
+        <path d="M135 70 L168 70" stroke="#E8907A" stroke-width="2" stroke-dasharray="4 4"/>
+        <!-- 指 -->
+        <g transform="translate(340, 50)">
+          <circle cx="30" cy="20" r="20" fill="#F5C4B8"/>
+          <path d="M20 20c0-6 4-10 10-10s10 4 10 10" fill="#E8D5C4"/>
+        </g>
+        <text x="370" y="100" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#C67B5C" font-weight="600">タップ！</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: 伝え方のコツ -->
+<section class="section" id="prompts">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 04</div>
+      <h2>上手に伝えるコツ — 「プロンプト」の基本</h2>
+      <p class="section-lead">AI への指示（プロンプト）の質が、答えの質を決めます。<br>3 つのコツを押さえれば、回答がグンと良くなります。</p>
+    </div>
+
+    <!-- 具体度の比較 -->
+    <div class="diagram-box fade-up">
+      <h3>細かく伝えるほど、答えが良くなる</h3>
+      <div class="illust-container">
+        <svg viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:540px">
+          <!-- レベル1 -->
+          <g>
+            <rect x="10" y="10" width="170" height="200" rx="16" fill="#FFF0F0" stroke="#F5C4C4" stroke-width="1.5"/>
+            <text x="95" y="38" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="12" fill="#C45050">ざっくり</text>
+            <rect x="24" y="50" width="142" height="30" rx="8" fill="white"/>
+            <text x="95" y="70" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#7A7A7A">「晩ごはん何がいい？」</text>
+            <text x="95" y="100" text-anchor="middle" font-size="20">↓</text>
+            <!-- 星1つ -->
+            <text x="75" y="140" font-size="20" fill="#E8D87A">★</text>
+            <text x="95" y="140" font-size="20" fill="#E8D5C4">☆☆</text>
+            <text x="95" y="170" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#C45050">ありきたりな提案</text>
+            <text x="95" y="195" text-anchor="middle" font-size="24">😕</text>
+          </g>
+          <!-- レベル2 -->
+          <g>
+            <rect x="195" y="10" width="170" height="200" rx="16" fill="#FFF8E0" stroke="#E8D87A" stroke-width="1.5"/>
+            <text x="280" y="38" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="12" fill="#A09030">少し具体的</text>
+            <rect x="209" y="50" width="142" height="30" rx="8" fill="white"/>
+            <text x="280" y="70" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#7A7A7A">「鶏肉で簡単な晩ごはん」</text>
+            <text x="280" y="100" text-anchor="middle" font-size="20">↓</text>
+            <!-- 星2つ -->
+            <text x="255" y="140" font-size="20" fill="#E8D87A">★★</text>
+            <text x="295" y="140" font-size="20" fill="#E8D5C4">☆</text>
+            <text x="280" y="170" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#A09030">まあまあ使える</text>
+            <text x="280" y="195" text-anchor="middle" font-size="24">🙂</text>
+          </g>
+          <!-- レベル3 -->
+          <g>
+            <rect x="380" y="10" width="170" height="200" rx="16" fill="#F0FFF2" stroke="#B8D4BA" stroke-width="2"/>
+            <text x="465" y="38" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="12" fill="#5C8A60">具体的</text>
+            <rect x="392" y="48" width="146" height="44" rx="8" fill="white"/>
+            <text x="465" y="63" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#4A4A4A">「鶏もも300g・玉ねぎ・人参</text>
+            <text x="465" y="75" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#4A4A4A">30分以内・和食・5歳OK」</text>
+            <text x="465" y="108" text-anchor="middle" font-size="20">↓</text>
+            <!-- 星3つ -->
+            <text x="440" y="140" font-size="20" fill="#E8D87A">★★★</text>
+            <text x="465" y="170" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#5C8A60" font-weight="600">ピンポイントで役立つ！</text>
+            <text x="465" y="195" text-anchor="middle" font-size="24">😊</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3つのコツ -->
+    <div class="steps fade-up">
+      <div class="step">
+        <div class="step-marker" style="background:var(--coral);">1</div>
+        <div class="step-content">
+          <h4>🎭 役割を与える（ペルソナ）</h4>
+          <p>「あなたは○○です」と伝えると、その専門家として答えてくれる。</p>
+          <div style="margin-top:12px;font-size:14px;line-height:2;color:var(--text);">
+            ✅「あなたは<strong>管理栄養士</strong>です。1週間の献立を考えてください」<br>
+            ✅「あなたは<strong>ベテラン保育士</strong>です。イヤイヤ期の対処法を教えて」<br>
+            ❌「あなたは<strong>世界一の天才シェフ</strong>です」← 大げさな設定は逆効果！
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-marker" style="background:var(--coral);">2</div>
+        <div class="step-content">
+          <h4>📋 背景情報を伝える（コンテキスト）</h4>
+          <p>AI はあなたの事情を知らない。だから教えてあげる。</p>
+          <div class="prompt-compare" style="margin-top:16px;">
+            <div class="prompt-box bad">
+              <div class="prompt-label">❌ 情報なし</div>
+              <div class="prompt-text">「沖縄旅行のおすすめ教えて」<br><br>→ ありきたりな観光情報</div>
+            </div>
+            <div class="prompt-box good">
+              <div class="prompt-label">⭕ 情報あり</div>
+              <div class="prompt-text">「来月、夫と5歳の子どもと3人で沖縄に2泊3日。ビーチ近くのホテルと雨の日プランも。予算15万円以内で」<br><br>→ 家族に合った具体的プラン！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-marker" style="background:var(--coral);">3</div>
+        <div class="step-content">
+          <h4>🪄 AI にプロンプトを作ってもらう</h4>
+          <p>「何をどう聞けばいいか分からない」ときの裏ワザ。</p>
+          <div style="background:var(--butter-pale);border-radius:12px;padding:16px 20px;margin-top:12px;font-size:14px;">
+            💡「子どもの習い事を選びたいんだけど、<strong>AI に相談するための詳しい質問文を作って</strong>」
+          </div>
+          <p style="margin-top:12px;font-size:14px;color:var(--text-light);">AI がプロンプト自体を書いてくれる。それをコピーして使えば OK！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: 深掘りのコツ -->
+<section class="section" id="rally">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 05</div>
+      <h2>会話を深めるコツ — 一問一答で終わらせない</h2>
+      <p class="section-lead">AI との会話はテニスのラリーのようなもの。<br>打ち返しながら、だんだんいい場所に持っていきましょう。</p>
+    </div>
+
+    <!-- ラリー図解 -->
+    <div class="illust-container fade-up">
+      <svg viewBox="0 0 500 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:480px">
+        <!-- コート -->
+        <rect x="40" y="60" width="420" height="80" rx="12" fill="#E8F0E8"/>
+        <line x1="250" y1="60" x2="250" y2="140" stroke="#B8D4BA" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- 人 -->
+        <circle cx="100" cy="35" r="20" fill="#F5C4B8"/>
+        <path d="M100 15c-10 0-20 6-20 20 0 0 4-14 20-14s20 14 20 14c0-14-10-20-20-20z" fill="#6B4C3B"/>
+        <text x="100" y="42" text-anchor="middle" font-size="10">😊</text>
+        <text x="100" y="155" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#C67B5C" font-weight="600">あなた</text>
+        <!-- AI -->
+        <circle cx="400" cy="35" r="20" fill="#B8D4BA"/>
+        <text x="400" y="42" text-anchor="middle" font-size="10">🤖</text>
+        <text x="400" y="155" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="11" fill="#5C8A60" font-weight="600">AI</text>
+        <!-- ボールの軌跡 -->
+        <path d="M130 80 Q200 40 250 90 Q300 40 370 80" stroke="#E8907A" stroke-width="2.5" stroke-dasharray="6 3" fill="none"/>
+        <circle cx="130" cy="80" r="6" fill="#E8907A"/>
+        <circle cx="250" cy="90" r="6" fill="#E8907A"/>
+        <circle cx="370" cy="80" r="6" fill="#E8907A"/>
+        <!-- ラベル -->
+        <text x="140" y="75" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#E8907A">質問</text>
+        <text x="255" y="85" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#5C8A60">回答</text>
+        <text x="340" y="75" font-family="Noto Sans JP, sans-serif" font-size="8" fill="#E8907A">深掘り</text>
+      </svg>
+    </div>
+
+    <!-- ラリー実例 -->
+    <div class="diagram-box fade-up">
+      <h3>実例: 引っ越し準備を相談する</h3>
+      <div class="rally">
+        <div class="rally-row">
+          <div class="rally-avatar">👩</div>
+          <div class="rally-bubble">
+            <div class="rally-label">ターン 1 — まず大枠を聞く</div>
+            来月、隣の市に引っ越します。小学生の子どもが1人います。まず何から手をつけるべき？
+          </div>
+        </div>
+        <div class="rally-row ai">
+          <div class="rally-avatar">🤖</div>
+          <div class="rally-bubble">
+            <div class="rally-label">AI — 優先順位付きのタスクリスト</div>
+            まず ①転校届 ②引越し業者の手配 ③住所変更の届出… の順で進めるのがおすすめです。
+          </div>
+        </div>
+        <div class="rally-row">
+          <div class="rally-avatar">👩</div>
+          <div class="rally-bubble">
+            <div class="rally-label">ターン 2 — 気になるところを深掘り</div>
+            その中で、転校手続きが不安。具体的に何が必要？
+          </div>
+        </div>
+        <div class="rally-row ai">
+          <div class="rally-avatar">🤖</div>
+          <div class="rally-bubble">
+            <div class="rally-label">AI — 必要書類・提出先・期限を詳しく</div>
+            在学証明書と教科書給与証明書を現在の学校でもらい、転入先の市役所に転入届を出す際に…
+          </div>
+        </div>
+        <div class="rally-row">
+          <div class="rally-avatar">👩</div>
+          <div class="rally-bubble">
+            <div class="rally-label">ターン 3 — さらに具体的に</div>
+            在学証明書はどこでもらえるの？
+          </div>
+        </div>
+        <div class="rally-row ai">
+          <div class="rally-avatar">🤖</div>
+          <div class="rally-bubble">
+            <div class="rally-label">AI — ピンポイントの回答</div>
+            現在通っている小学校の事務室で発行してもらえます。担任の先生に「転校します」と伝えれば…
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout coral fade-up">
+      <strong>ポイント:</strong> 1つ聞いて → 答えを見て → 気になるところを深掘り。<br>この繰り返しで、自分に本当に必要な情報にたどり着けます。
+    </div>
+
+    <!-- テクニック: リサーチさせる -->
+    <div class="diagram-box fade-up" style="margin-top:40px;">
+      <h3>上級テク: まず AI にリサーチさせる</h3>
+      <div class="illust-container">
+        <svg viewBox="0 0 500 130" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:480px">
+          <!-- Step 1 -->
+          <rect x="10" y="15" width="140" height="100" rx="14" fill="#E8F2F8" stroke="#89B8D4" stroke-width="1.5"/>
+          <text x="80" y="40" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="11" fill="#5A8AA0">STEP 1</text>
+          <text x="80" y="60" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">「○○について</text>
+          <text x="80" y="75" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">基本情報を</text>
+          <text x="80" y="90" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">まとめて」</text>
+          <!-- Arrow -->
+          <text x="175" y="70" font-size="22" fill="#B8D4BA">→</text>
+          <!-- Step 2 -->
+          <rect x="195" y="15" width="140" height="100" rx="14" fill="#E8F0E8" stroke="#B8D4BA" stroke-width="1.5"/>
+          <text x="265" y="40" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="11" fill="#5C8A60">STEP 2</text>
+          <text x="265" y="60" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">AI がまとめた</text>
+          <text x="265" y="75" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">情報を</text>
+          <text x="265" y="90" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">確認する</text>
+          <!-- Arrow -->
+          <text x="360" y="70" font-size="22" fill="#B8D4BA">→</text>
+          <!-- Step 3 -->
+          <rect x="380" y="15" width="110" height="100" rx="14" fill="#FFF0EB" stroke="#E8907A" stroke-width="1.5"/>
+          <text x="435" y="40" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-weight="700" font-size="11" fill="#C67B5C">STEP 3</text>
+          <text x="435" y="60" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">本当に聞きたい</text>
+          <text x="435" y="75" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A">ことを</text>
+          <text x="435" y="90" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="10" fill="#4A4A4A" font-weight="700">投げる！</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: 苦手なこと -->
+<section class="section" id="weakness">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 06</div>
+      <h2>AI の苦手なこと — 知っておくべき 3 つの弱点</h2>
+      <p class="section-lead">万能ではありません。弱点を知っておくことで、上手に付き合えます。</p>
+    </div>
+
+    <!-- 弱点1: ハルシネーション -->
+    <div class="weakness-card fade-up">
+      <div class="weakness-icon" style="background:var(--coral-pale);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="16" r="10" fill="#E8907A"/>
+          <circle cx="16" cy="14" r="2" fill="white"/>
+          <circle cx="24" cy="14" r="2" fill="white"/>
+          <path d="M15 20c2 3 8 3 10 0" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="16" y="28" rx="4" width="8" height="8" fill="#F5C4B8"/>
+          <text x="20" y="35" text-anchor="middle" font-size="6" fill="#E8907A" font-weight="700">嘘</text>
+        </svg>
+      </div>
+      <div class="weakness-content">
+        <h3>弱点 1: 自信満々に嘘をつく（ハルシネーション）</h3>
+        <p>AI は間違った情報を、まるで正しいかのように堂々と答えることがあります。</p>
+        <ul class="weakness-examples">
+          <li>存在しないレシピを「有名な料理」として紹介する</li>
+          <li>間違った法律の条文を「正しいもの」として引用する</li>
+          <li>架空の電話番号や住所を教える</li>
+        </ul>
+        <div class="fix-box">
+          <strong>対処法 →</strong> 大事なことは必ず自分で裏を取る。特にお金・健康・法律に関わることは、公式サイトや専門家に確認。
+        </div>
+      </div>
+    </div>
+
+    <!-- 弱点2: コンテキストウィンドウ -->
+    <div class="weakness-card fade-up">
+      <div class="weakness-icon" style="background:var(--sky-pale);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="4" y="4" width="32" height="32" rx="6" fill="#89B8D4"/>
+          <rect x="8" y="8" width="24" height="6" rx="2" fill="white" opacity="0.3"/>
+          <rect x="8" y="17" width="24" height="6" rx="2" fill="white" opacity="0.5"/>
+          <rect x="8" y="26" width="24" height="6" rx="2" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="weakness-content">
+        <h3>弱点 2: 記憶に限界がある（コンテキストウィンドウ）</h3>
+        <p>AI には短期記憶の限界があります。<strong>ホワイトボードに書きながらの打ち合わせ</strong>をイメージしてください。ボードがいっぱいになると、古い内容から消えていきます。</p>
+        <!-- ホワイトボード図解 -->
+        <div class="context-diagram" style="margin:20px 0;">
+          <div class="whiteboard">
+            <div class="whiteboard-title">🔲 AI のホワイトボード</div>
+            <div class="wb-row faded"><div class="wb-dot" style="background:#F5C4C4"></div>「4人家族で予算10万円」← 消えた！</div>
+            <div class="wb-row faded"><div class="wb-dot" style="background:#F5C4C4"></div>「沖縄がいいかな」← 消えた！</div>
+            <div class="wb-row medium"><div class="wb-dot" style="background:#E8D87A"></div>「ビーチ近くがいい」← 薄くなってる…</div>
+            <div class="wb-row clear"><div class="wb-dot" style="background:#B8D4BA"></div>「雨の日プランも教えて」← 覚えてる！</div>
+            <div class="wb-row clear"><div class="wb-dot" style="background:#B8D4BA"></div>「子ども向けの体験も」← 覚えてる！</div>
+          </div>
+        </div>
+        <div class="fix-box">
+          <strong>対処法 →</strong><br>
+          ① テーマが変わったら新しい会話を始める<br>
+          ② 大事な前提は途中で繰り返し伝える<br>
+          ③ 重要な情報は最初か最後に置く（中間は見落とされやすい）
+        </div>
+      </div>
+    </div>
+
+    <!-- 弱点3: 知識カットオフ -->
+    <div class="weakness-card fade-up">
+      <div class="weakness-icon" style="background:var(--butter-pale);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="16" fill="#E8D87A"/>
+          <circle cx="20" cy="20" r="12" fill="white"/>
+          <line x1="20" y1="20" x2="20" y2="10" stroke="#E8D87A" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="20" y1="20" x2="28" y2="20" stroke="#C6B55C" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="2.5" fill="#E8D87A"/>
+        </svg>
+      </div>
+      <div class="weakness-content">
+        <h3>弱点 3: 最新情報を知らない（知識カットオフ）</h3>
+        <p>AI は「学習した時点」までの情報しか持っていません。昨日のニュースや最新の法改正は知らない可能性があります。</p>
+        <div class="fix-box">
+          <strong>対処法 →</strong> 最新情報が必要なときは、ネット検索と組み合わせる。「この情報はいつ時点のもの？」と確認するクセをつけよう。
+        </div>
+      </div>
+    </div>
+
+    <!-- 得意・苦手まとめ -->
+    <div class="diagram-box fade-up" style="margin-top:40px;">
+      <h3>AI との正しい距離感</h3>
+      <table class="compare-table" style="margin-top:20px;">
+        <tr>
+          <th style="background:var(--sage);">AI が得意 ✅</th>
+          <th style="background:var(--coral);">AI が苦手 ❌</th>
+        </tr>
+        <tr><td>情報をまとめる</td><td>情報が正しいか保証する</td></tr>
+        <tr><td>文章を作る・直す</td><td>リアルタイムの情報を知る</td></tr>
+        <tr><td>アイデアを出す</td><td>長い会話の文脈を完璧に覚える</td></tr>
+        <tr><td>翻訳する</td><td>感情を理解する</td></tr>
+        <tr><td>計算・分析する</td><td>「あなたの正解」を知る</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: 活用例 -->
+<section class="section" id="usecases">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">CHAPTER 07</div>
+      <h2>日常で使える場面 — こんなときに聞いてみよう</h2>
+      <p class="section-lead">具体的な「聞き方の例」を集めました。そのままコピーして使ってもOK！</p>
+    </div>
+
+    <div class="usecase-category fade-up">
+      <div class="usecase-header">
+        <div class="usecase-header-icon" style="background:var(--coral-pale);">🍳</div>
+        <h3>料理・食事</h3>
+      </div>
+      <div class="usecase-list">
+        <div class="usecase-item"><div class="usecase-want">献立を考えたい</div><div class="usecase-prompt">「冷蔵庫に鶏肉、もやし、卵があります。30分で作れる夕飯を3つ提案して」</div></div>
+        <div class="usecase-item"><div class="usecase-want">栄養バランスを見たい</div><div class="usecase-prompt">「5歳の子の1週間の献立を見て。偏りがないかチェックして」</div></div>
+        <div class="usecase-item"><div class="usecase-want">アレルギー対応したい</div><div class="usecase-prompt">「このレシピを卵アレルギーの子でも食べられるように変えて」</div></div>
+      </div>
+    </div>
+
+    <div class="usecase-category fade-up">
+      <div class="usecase-header">
+        <div class="usecase-header-icon" style="background:var(--lavender-pale);">👶</div>
+        <h3>子育て・教育</h3>
+      </div>
+      <div class="usecase-list">
+        <div class="usecase-item"><div class="usecase-want">宿題を教えたい</div><div class="usecase-prompt">「小4の算数です。この問題の解き方を、子どもに説明するように教えて」</div></div>
+        <div class="usecase-item"><div class="usecase-want">子どもの悩み</div><div class="usecase-prompt">「小2の娘が友達とケンカして登校を嫌がってます。声かけのアドバイスを」</div></div>
+        <div class="usecase-item"><div class="usecase-want">読書感想文</div><div class="usecase-prompt">「子どもが『○○』を読みました。感想文の書き方のコツを子どもに分かるように」</div></div>
+      </div>
+    </div>
+
+    <div class="usecase-category fade-up">
+      <div class="usecase-header">
+        <div class="usecase-header-icon" style="background:var(--sage-pale);">💰</div>
+        <h3>お金・手続き</h3>
+      </div>
+      <div class="usecase-list">
+        <div class="usecase-item"><div class="usecase-want">家計を見直したい</div><div class="usecase-prompt">「月の支出を見て。食費○万、通信費○万…削れるところは？」</div></div>
+        <div class="usecase-item"><div class="usecase-want">書類の書き方</div><div class="usecase-prompt">「児童手当の現況届の書き方を教えて。記入例付きで」</div></div>
+        <div class="usecase-item"><div class="usecase-want">保険を選びたい</div><div class="usecase-prompt">「30代夫婦・子ども1人。生命保険のチェックポイントを教えて」</div></div>
+      </div>
+    </div>
+
+    <div class="usecase-category fade-up">
+      <div class="usecase-header">
+        <div class="usecase-header-icon" style="background:var(--sky-pale);">✍️</div>
+        <h3>文章作成</h3>
+      </div>
+      <div class="usecase-list">
+        <div class="usecase-item"><div class="usecase-want">お礼の手紙</div><div class="usecase-prompt">「お世話になった先生への年度末のお礼の手紙を書きたい。感謝が伝わる文面を」</div></div>
+        <div class="usecase-item"><div class="usecase-want">PTA の文書</div><div class="usecase-prompt">「PTA総会の案内文を作って。日時は○月○日、場所は体育館」</div></div>
+        <div class="usecase-item"><div class="usecase-want">メルカリの出品</div><div class="usecase-prompt">「子ども服を出品。サイズ120、ユニクロ、2回着用。魅力的な説明文を書いて」</div></div>
+      </div>
+    </div>
+
+    <div class="usecase-category fade-up">
+      <div class="usecase-header">
+        <div class="usecase-header-icon" style="background:var(--butter-pale);">🏠</div>
+        <h3>暮らし・その他</h3>
+      </div>
+      <div class="usecase-list">
+        <div class="usecase-item"><div class="usecase-want">掃除のコツ</div><div class="usecase-prompt">「お風呂のカビ取り、市販洗剤と重曹を比較して」</div></div>
+        <div class="usecase-item"><div class="usecase-want">旅行の計画</div><div class="usecase-prompt">「家族3人で沖縄2泊3日。予算15万。ビーチ近くホテルと雨の日プラン込みで」</div></div>
+        <div class="usecase-item"><div class="usecase-want">翻訳したい</div><div class="usecase-prompt">「この英語の説明書を日本語にして」（写真を添付）</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section class="summary-section">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-number">SUMMARY</div>
+      <h2>3 つだけ覚えて帰ろう</h2>
+      <p class="section-lead">今日から AI を使うために、これだけ覚えておけば大丈夫。</p>
+    </div>
+
+    <div class="summary-cards fade-up">
+      <div class="summary-card">
+        <div class="summary-card-number">1</div>
+        <h3>天才だけど新入社員</h3>
+        <p>知識は完璧。でもあなたの状況は知らない。<br><strong>伝え方次第で答えの質が変わる。</strong></p>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-number">2</div>
+        <h3>ラリーで深掘り</h3>
+        <p>一度に聞かず、会話しながら核心に迫る。<br><strong>テニスのラリーのように。</strong></p>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-number">3</div>
+        <h3>最終判断は自分で</h3>
+        <p>AI はアシスタント。大事なことは裏を取る。<br><strong>特にお金・健康・法律。</strong></p>
+      </div>
+    </div>
+
+    <div class="summary-quote fade-up">
+      AI は道具であり、<strong>使い手のコントロール力</strong>が出力の品質を決める。<br>
+      今日からまず 1 日 1 回、AI に話しかけることから始めてみよう。
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>AI のはじめかた — やさしいガイド</p>
+  <p style="margin-top:8px;">
+    参考: <a href="https://www.oneusefulthing.org/">One Useful Thing</a> ・
+    <a href="https://www.promptingguide.ai/">Prompt Engineering Guide</a> ・
+    <a href="https://docs.anthropic.com/en/docs/intro-to-claude">Anthropic Docs</a>
+  </p>
+</footer>
+
+<script>
+// Scroll-triggered fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Nav hide on scroll
+let lastScroll = 0;
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  const current = window.pageYOffset;
+  if (current > lastScroll && current > 100) {
+    nav.classList.add('hidden');
+  } else {
+    nav.classList.remove('hidden');
+  }
+  lastScroll = current;
+}, { passive: true });
+
+// Active nav link
+const sections = document.querySelectorAll('.section, .summary-section');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 120;
+    if (window.pageYOffset >= top) {
+      current = section.getAttribute('id') || '';
+    }
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
